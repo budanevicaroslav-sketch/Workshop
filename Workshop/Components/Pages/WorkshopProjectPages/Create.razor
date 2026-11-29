@@ -1,3 +1,9 @@
+@page "/workshopprojects/create"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.Data.Sqlite
+@using Workshop.Models
+@inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
+@inject NavigationManager NavigationManager
 <PageTitle>Create</PageTitle>
 
 <h1>Create</h1>
