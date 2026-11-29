@@ -28,4 +28,10 @@ public class WorkshopProject
     public DateOnly? CompletedOn { get; set; }              
          
     public ProjectStage Stage { get; set; } = ProjectStage.Draft;
+
+    public int ProductCategoryId { get; set; }
+    public ProductCategory? ProductCategory { get; set; }
+
+    public int MasterId { get; set; }
+    public Master? Master { get; set; }
 }

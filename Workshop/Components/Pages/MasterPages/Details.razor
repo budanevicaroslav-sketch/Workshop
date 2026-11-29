@@ -1,0 +1,46 @@
+@page "/masters/details"
+@using Microsoft.EntityFrameworkCore
+@using Workshop.Models
+@inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Master</h2>
+    <hr />
+    @if (master is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Name</dt>
+            <dd class="col-sm-10">@master.Name</dd>
+        </dl>
+        <div>
+            <a href="@($"/masters/edit?id={master.Id}")">Edit</a> |
+            <a href="@($"/masters")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Master? master;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        master = await context.Masters.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (master is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

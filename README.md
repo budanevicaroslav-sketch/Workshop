@@ -7,3 +7,43 @@
 ## Особливість проєкту
 
 Застосунок підтримуватиме автоматичне нагадування та візуальне позначення записів, що потребують уваги майстра. Система аналізуватиме планову дату завершення (`DeadlineOn`), фактичний статус виконання (`Stage`) та співвідношення собівартості матеріалів до ціни продажу (`MaterialCost` і `SalePrice`), щоб виділяти замовлення, строк здачі яких наближається або вже прострочений, а також нерентабельні проєкти. Це дозволить вчасно реагувати на затримки виробництва та уникати збитків або зриву дедлайнів.
+
+## Діаграма класів моделі даних
+
+```mermaid
+classDiagram
+    class WorkshopProject {
+        +int Id
+        +string ProductName
+        +string MaterialsSummary
+        +string? Notes
+        +decimal MaterialCost
+        +decimal SalePrice
+        +DateOnly StartedOn
+        +DateOnly DeadlineOn
+        +DateOnly? CompletedOn
+        +ProjectStage Stage
+        +int ProductCategoryId
+        +ProductCategory? ProductCategory
+        +int MasterId
+        +Master? Master
+    }
+    class ProductCategory {
+        +int Id
+        +string Name
+    }
+    class Master {
+        +int Id
+        +string Name
+    }
+    class ProjectStage {
+        <<enumeration>>
+        Planning
+        MaterialPrep
+        InProduction
+        Finishing
+        Completed
+    }
+    ProductCategory "1" --> "*" WorkshopProject : категорія виробу
+    Master "1" --> "*" WorkshopProject : відповідальний майстер
+    WorkshopProject --> ProjectStage : етап

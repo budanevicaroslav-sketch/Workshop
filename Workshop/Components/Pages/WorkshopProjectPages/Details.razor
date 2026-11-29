@@ -33,7 +33,10 @@
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        workshopproject = await context.WorkshopProjects.FirstOrDefaultAsync(m => m.Id == Id);
+        workshopproject = await context.WorkshopProjects
+            .Include(x => x.ProductCategory)
+            .Include(x => x.Master)
+            .FirstOrDefaultAsync(m => m.Id == Id);
 
         if (workshopproject is null)
         {

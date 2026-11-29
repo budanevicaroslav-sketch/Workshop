@@ -1,0 +1,36 @@
+@page "/masters"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Workshop.Models
+@using Workshop.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="masters/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Masters">
+    <PropertyColumn Property="master => master.Name" />
+
+    <TemplateColumn Context="master">
+        <a href="@($"masters/edit?id={master.Id}")">Edit</a> |
+        <a href="@($"masters/details?id={master.Id}")">Details</a> |
+        <a href="@($"masters/delete?id={master.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private WorkshopContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

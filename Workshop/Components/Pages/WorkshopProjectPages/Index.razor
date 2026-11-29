@@ -14,8 +14,10 @@
     <a href="workshopprojects/create">Create New</a>
 </p>
 
-<QuickGrid Class="table" Items="@context.WorkshopProjects.OrderBy(p => p.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+<QuickGrid Class="table" Items="@context.WorkshopProjects.Include(x => x.ProductCategory).Include(x => x.Master).OrderBy(p => p.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
     <PropertyColumn Property="workshopproject => workshopproject.ProductName" />
+    <PropertyColumn Property="workshopproject => workshopproject.ProductCategory!.Name" Title="Категорія" />
+    <PropertyColumn Property="workshopproject => workshopproject.Master!.Name" Title="Майстер" />
     <PropertyColumn Property="workshopproject => workshopproject.MaterialsSummary" />
     <PropertyColumn Property="workshopproject => workshopproject.Notes" />
     <PropertyColumn Property="workshopproject => workshopproject.MaterialCost" />

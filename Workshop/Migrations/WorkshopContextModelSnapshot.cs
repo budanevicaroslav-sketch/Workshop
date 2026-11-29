@@ -17,6 +17,38 @@ namespace Workshop.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("Workshop.Models.Master", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Masters");
+                });
+
+            modelBuilder.Entity("Workshop.Models.ProductCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProductCategories");
+                });
+
             modelBuilder.Entity("Workshop.Models.WorkshopProject", b =>
                 {
                     b.Property<int>("Id")
@@ -29,6 +61,9 @@ namespace Workshop.Migrations
                     b.Property<DateOnly>("DeadlineOn")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("MasterId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("MaterialCost")
                         .HasColumnType("REAL");
 
@@ -40,6 +75,9 @@ namespace Workshop.Migrations
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductCategoryId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("ProductName")
                         .IsRequired()
@@ -57,10 +95,33 @@ namespace Workshop.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("MasterId");
+
+                    b.HasIndex("ProductCategoryId");
+
                     b.HasIndex("ProductName", "StartedOn")
                         .IsUnique();
 
                     b.ToTable("WorkshopProjects");
+                });
+
+            modelBuilder.Entity("Workshop.Models.WorkshopProject", b =>
+                {
+                    b.HasOne("Workshop.Models.Master", "Master")
+                        .WithMany()
+                        .HasForeignKey("MasterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Workshop.Models.ProductCategory", "ProductCategory")
+                        .WithMany()
+                        .HasForeignKey("ProductCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Master");
+
+                    b.Navigation("ProductCategory");
                 });
 #pragma warning restore 612, 618
         }

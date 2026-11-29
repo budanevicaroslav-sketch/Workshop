@@ -68,6 +68,26 @@ else
                     <ValidationMessage For="() => WorkshopProject.CompletedOn" class="text-danger" />
                 </div>
                 <div class="mb-3">
+                    <label for="productcategoryid" class="form-label">Категорія виробу:</label>
+                    <InputSelect id="productcategoryid" @bind-Value="WorkshopProject.ProductCategoryId" class="form-select">
+                        @foreach (var c in categories)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => WorkshopProject.ProductCategoryId" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="masterid" class="form-label">Майстер:</label>
+                    <InputSelect id="masterid" @bind-Value="WorkshopProject.MasterId" class="form-select">
+                        @foreach (var m in masters)
+                        {
+                            <option value="@m.Id">@m.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => WorkshopProject.MasterId" class="text-danger" />
+                </div>
+                <div class="mb-3">
                     <label for="stage" class="form-label">Stage:</label>
                     <InputSelect id="stage" @bind-Value="WorkshopProject.Stage" class="form-control">
                         @foreach (var stage in Enum.GetValues<ProjectStage>())
@@ -89,6 +109,8 @@ else
 
 @code {
     private string? error;
+    private List<ProductCategory> categories = new();
+    private List<Master> masters = new();
 
     [SupplyParameterFromQuery]
     private int Id { get; set; }
@@ -99,6 +121,9 @@ else
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
+        categories = await context.ProductCategories.OrderBy(c => c.Name).ToListAsync();
+        masters = await context.Masters.OrderBy(m => m.Name).ToListAsync();
+
         WorkshopProject ??= await context.WorkshopProjects.FirstOrDefaultAsync(m => m.Id == Id);
 
         if (WorkshopProject is null)

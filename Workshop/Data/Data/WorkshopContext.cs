@@ -9,16 +9,28 @@ public class WorkshopContext : DbContext
         : base(options) { }
 
     public DbSet<WorkshopProject> WorkshopProjects => Set<WorkshopProject>();
+    public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
+    public DbSet<Master> Masters => Set<Master>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
-        // Перетворення decimal у double для коректного сортування та агрегації в SQLite
         b.Entity<WorkshopProject>().Property(x => x.MaterialCost).HasConversion<double>();
         b.Entity<WorkshopProject>().Property(x => x.SalePrice).HasConversion<double>();
 
-        // Унікальний індекс для унеможливлення дублювання проєкту в той самий день
         b.Entity<WorkshopProject>()
             .HasIndex(x => new { x.ProductName, x.StartedOn })
             .IsUnique();
+
+        b.Entity<WorkshopProject>()
+            .HasOne(x => x.ProductCategory)
+            .WithMany()
+            .HasForeignKey(x => x.ProductCategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.Entity<WorkshopProject>()
+            .HasOne(x => x.Master)
+            .WithMany()
+            .HasForeignKey(x => x.MasterId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
