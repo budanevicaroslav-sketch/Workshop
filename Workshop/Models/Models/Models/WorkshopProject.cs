@@ -1,25 +1,31 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Workshop.Models;
 
 public class WorkshopProject
 {
     public int Id { get; set; }
 
-    // Обов'язкові текстові властивості
-    public string ProductName { get; set; } = "";        // Назва виробу
-    public string MaterialsSummary { get; set; } = "";   // Перелік основних матеріалів
+    [Required(ErrorMessage = "Зазначте назву виробу")]
+    [StringLength(150, ErrorMessage = "Назва виробу не повинна перевищувати 150 символів")]
+    public string ProductName { get; set; } = "";      
 
-    // Необов'язковий опис (може бути null)
-    public string? Notes { get; set; }                   // Примітки / деталі замовлення
+    [Required(ErrorMessage = "Опишіть необхідні матеріали")]
+    [StringLength(500, ErrorMessage = "Опис матеріалів не повинен перевищувати 500 символів")]
+    public string MaterialsSummary { get; set; } = "";   
 
-    // Фінансові показники (decimal для точних розрахунків)
-    public decimal MaterialCost { get; set; }            // Собівартість матеріалів
-    public decimal SalePrice { get; set; }               // Ціна виробу (для зіставлення з собівартістю у ЛР 6)
+    [StringLength(1000, ErrorMessage = "Примітки не повинні перевищувати 1000 символів")]
+    public string? Notes { get; set; }                 
 
-    // Строки виготовлення (дати для зіставлення та групування за періодами у ЛР 9)
-    public DateOnly StartedOn { get; set; }              // Дата початку роботи
-    public DateOnly DeadlineOn { get; set; }             // Плановий строк здачі
-    public DateOnly? CompletedOn { get; set; }           // Фактична дата завершення (null, якщо ще в роботі)
+    [Range(0, 1000000, ErrorMessage = "Собівартість матеріалів має бути від 0 до 1 000 000 грн")]
+    public decimal MaterialCost { get; set; }        
 
-    // Етап виконання (enum)
+    [Range(1, 2000000, ErrorMessage = "Ціна виробу має бути від 1 до 2 000 000 грн")]
+    public decimal SalePrice { get; set; }
+
+    public DateOnly StartedOn { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+    public DateOnly DeadlineOn { get; set; } = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
+    public DateOnly? CompletedOn { get; set; }              
+         
     public ProjectStage Stage { get; set; } = ProjectStage.Draft;
 }

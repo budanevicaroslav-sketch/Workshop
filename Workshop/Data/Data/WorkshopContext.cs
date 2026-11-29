@@ -15,5 +15,10 @@ public class WorkshopContext : DbContext
         // Перетворення decimal у double для коректного сортування та агрегації в SQLite
         b.Entity<WorkshopProject>().Property(x => x.MaterialCost).HasConversion<double>();
         b.Entity<WorkshopProject>().Property(x => x.SalePrice).HasConversion<double>();
+
+        // Унікальний індекс для унеможливлення дублювання проєкту в той самий день
+        b.Entity<WorkshopProject>()
+            .HasIndex(x => new { x.ProductName, x.StartedOn })
+            .IsUnique();
     }
 }

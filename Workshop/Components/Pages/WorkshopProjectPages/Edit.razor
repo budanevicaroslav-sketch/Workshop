@@ -1,5 +1,6 @@
 @page "/workshopprojects/edit"
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.Data.Sqlite
 @using Workshop.Models
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
@@ -21,6 +22,10 @@ else
             <EditForm method="post" Model="WorkshopProject" OnValidSubmit="UpdateWorkshopProject" FormName="edit" Enhance>
                 <DataAnnotationsValidator />
                 <ValidationSummary role="alert"/>
+                @if (error is not null)
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
                 <input type="hidden" name="WorkshopProject.Id" value="@WorkshopProject.Id" />
                 <div class="mb-3">
                     <label for="productname" class="form-label">ProductName:</label>
@@ -83,6 +88,8 @@ else
 </div>
 
 @code {
+    private string? error;
+
     [SupplyParameterFromQuery]
     private int Id { get; set; }
 
@@ -102,6 +109,26 @@ else
 
     private async Task UpdateWorkshopProject()
     {
+        error = null;
+
+        if (WorkshopProject!.DeadlineOn < WorkshopProject.StartedOn)
+        {
+            error = "Плановий дедлайн не може передувати даті початку проєкту";
+            return;
+        }
+
+        if (WorkshopProject.CompletedOn is DateOnly completed && completed < WorkshopProject.StartedOn)
+        {
+            error = "Дата завершення не може бути раніше дати початку проєкту";
+            return;
+        }
+
+        if (WorkshopProject.SalePrice < WorkshopProject.MaterialCost)
+        {
+            error = "Ціна продажу виробу не може бути меншою за собівартість матеріалів";
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
         context.Attach(WorkshopProject!).State = EntityState.Modified;
 
@@ -119,6 +146,12 @@ else
             {
                 throw;
             }
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Проєкт із такою назвою виробу та датою початку вже існує";
+            return;
         }
 
         NavigationManager.NavigateTo("/workshopprojects");

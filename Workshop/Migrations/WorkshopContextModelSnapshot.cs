@@ -34,13 +34,16 @@ namespace Workshop.Migrations
 
                     b.Property<string>("MaterialsSummary")
                         .IsRequired()
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Notes")
+                        .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProductName")
                         .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.Property<double>("SalePrice")
@@ -53,6 +56,9 @@ namespace Workshop.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ProductName", "StartedOn")
+                        .IsUnique();
 
                     b.ToTable("WorkshopProjects");
                 });
