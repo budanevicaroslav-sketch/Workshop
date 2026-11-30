@@ -84,6 +84,10 @@ namespace Workshop.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ProductNameSearch")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<double>("SalePrice")
                         .HasColumnType("REAL");
 

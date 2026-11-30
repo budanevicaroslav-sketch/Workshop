@@ -34,4 +34,6 @@ public class WorkshopProject
 
     public int MasterId { get; set; }
     public Master? Master { get; set; }
+
+    public string ProductNameSearch { get; set; } = "";
 }

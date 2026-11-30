@@ -25,3 +25,17 @@
 У моделі предметної області використано два довідники — `ProductCategory` (категорія виробу) та `Master` (майстер-виконавець), зв’язки яких спрямовані від довідників до основного типу `WorkshopProject` (відношення «один до багатьох»: одна категорія або один майстер може відповідати багатьом проєктам майстерні, тому зовнішні ключі `ProductCategoryId` та `MasterId` розміщено у класі `WorkshopProject`).
 
 Такий напрям обрано тому, що категорії виробів і перелік майстрів є повторюваними значеннями довідкового характеру: винесення їх в окремі таблиці усуває дублювання та помилки під час ручного введення тексту. Для обох зв’язків задано поведінку `DeleteBehavior.Restrict`, щоб запобігти випадковому каскадному видаленню проєктів майстерні при спробі видалити категорію чи майстра, які вже використовуються в записах.
+
+## Лабораторна робота № 8 — Запити LINQ та асинхронний доступ до даних
+
+### Пошук кирилицею в SQLite
+Для забезпечення нечутливого до регістру пошуку українською мовою до моделі `WorkshopProject` додано службову властивість `ProductNameSearch`, яка заповнюється значенням `ProductName.ToLowerInvariant()` перед збереженням запису у `Create.razor` та `Edit.razor`.
+
+### Перевірені файли щодо асинхронності доступу до даних
+Пошуком по проєкту (`ToList(`, `First(`, `FirstOrDefault(`, `SaveChanges(`, `Any(`, `.Result`, `.Wait()`) перевірено відсутність синхронних звертань до БД у таких файлах:
+- `Components/Pages/WorkshopProjectPages/Index.razor` (`CreateDbContextAsync`, `ToListAsync`)
+- `Components/Pages/WorkshopProjectPages/Create.razor` (`CreateDbContextAsync`, `ToListAsync`, `SaveChangesAsync`)
+- `Components/Pages/WorkshopProjectPages/Edit.razor` (`CreateDbContextAsync`, `FirstOrDefaultAsync`, `ToListAsync`, `SaveChangesAsync`, `AnyAsync`)
+- `Components/Pages/WorkshopProjectPages/Details.razor` (`FirstOrDefaultAsync`)
+- `Components/Pages/WorkshopProjectPages/Delete.razor` (`FirstOrDefaultAsync`, `SaveChangesAsync`)
+- `Components/Pages/ProductCategoryPages/` та `Components/Pages/MasterPages/` (асинхронні операції читання та збереження довідників)

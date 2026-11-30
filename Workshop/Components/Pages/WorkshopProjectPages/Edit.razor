@@ -120,7 +120,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         categories = await context.ProductCategories.OrderBy(c => c.Name).ToListAsync();
         masters = await context.Masters.OrderBy(m => m.Name).ToListAsync();
 
@@ -154,7 +154,9 @@ else
             return;
         }
 
-        using var context = DbFactory.CreateDbContext();
+        WorkshopProject.ProductNameSearch = WorkshopProject.ProductName.ToLowerInvariant();
+
+        await using var context = await DbFactory.CreateDbContextAsync();
         context.Attach(WorkshopProject!).State = EntityState.Modified;
 
         try
@@ -163,7 +165,7 @@ else
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!WorkshopProjectExists(WorkshopProject!.Id))
+            if (!await WorkshopProjectExistsAsync(WorkshopProject!.Id))
             {
                 NavigationManager.NotFound();
             }
@@ -182,9 +184,9 @@ else
         NavigationManager.NavigateTo("/workshopprojects");
     }
 
-    private bool WorkshopProjectExists(int id)
+    private async Task<bool> WorkshopProjectExistsAsync(int id)
     {
-        using var context = DbFactory.CreateDbContext();
-        return context.WorkshopProjects.Any(e => e.Id == id);
+        await using var context = await DbFactory.CreateDbContextAsync();
+        return await context.WorkshopProjects.AnyAsync(e => e.Id == id);
     }
 }

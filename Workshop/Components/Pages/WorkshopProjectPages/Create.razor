@@ -143,7 +143,9 @@
             return;
         }
 
-        using var context = DbFactory.CreateDbContext();
+        WorkshopProject.ProductNameSearch = WorkshopProject.ProductName.ToLowerInvariant();
+
+        await using var context = await DbFactory.CreateDbContextAsync();
         context.WorkshopProjects.Add(WorkshopProject);
 
         try
