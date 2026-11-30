@@ -1,0 +1,82 @@
+@page "/summary"
+@using Microsoft.EntityFrameworkCore
+@using Workshop.Data
+@using Workshop.Services
+@inject IDbContextFactory<WorkshopContext> DbFactory
+
+<PageTitle>Зведення</PageTitle>
+
+<h1>Зведення</h1>
+
+@if (total.Count == 0)
+{
+    <div class="alert alert-info">
+        Записів ще немає, тому підсумовувати нема чого.
+        <a href="/workshopprojects/create">Додайте перший запис</a>.
+    </div>
+}
+else
+{
+    <h2>За категоріями виробів</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Категорія</th>
+                <th>Кількість</th>
+                <th>Сума</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in byCategory)
+            {
+                <tr>
+                    <td>@r.Name</td>
+                    <td>@r.Count</td>
+                    <td>@r.Total</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="table-secondary fw-bold">
+                <td>@total.Name</td>
+                <td>@total.Count</td>
+                <td>@total.Total</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <h2>За періодами</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Період</th>
+                <th>Кількість</th>
+                <th>Сума</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in byMonth)
+            {
+                <tr>
+                    <td>@r.Name</td>
+                    <td>@r.Count</td>
+                    <td>@r.Total</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<SummaryRow> byCategory = new();
+    private List<SummaryRow> byMonth = new();
+    private SummaryRow total = new("Усього", 0, 0m);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        byCategory = await SummaryCalculator.ByCategoryAsync(db.WorkshopProjects);
+        byMonth = await SummaryCalculator.ByMonthAsync(db.WorkshopProjects);
+        total = await SummaryCalculator.TotalAsync(db.WorkshopProjects);
+    }
+}
