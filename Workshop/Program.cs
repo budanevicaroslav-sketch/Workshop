@@ -8,7 +8,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddDbContextFactory<WorkshopContext>(o =>
-    o.UseSqlite("Data Source=workshop.db")
+    o.UseSqlite("Data Source=workshop.db"));
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();

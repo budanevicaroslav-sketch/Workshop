@@ -4,41 +4,39 @@
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Деталі майстра — Облік майстерні</PageTitle>
 
-<h1>Details</h1>
+<h1>Деталі майстра</h1>
 
-<div>
-    <h2>Master</h2>
+@if (Master is null)
+{
+    <p><em>Завантаження...</em></p>
+}
+else
+{
     <hr />
-    @if (master is null)
-    {
-        <p><em>Loading...</em></p>
-    }
-    else {
-        <dl class="row">
-            <dt class="col-sm-2">Name</dt>
-            <dd class="col-sm-10">@master.Name</dd>
-        </dl>
-        <div>
-            <a href="@($"/masters/edit?id={master.Id}")">Edit</a> |
-            <a href="@($"/masters")">Back to List</a>
-        </div>
-    }
-</div>
+    <dl class="row">
+        <dt class="col-sm-3">Ім'я майстра</dt>
+        <dd class="col-sm-9">@Master.Name</dd>
+    </dl>
+    <div class="mt-3">
+        <a href="@($"/masters/edit?id={Master.Id}")" class="btn btn-primary">Редагувати</a>
+        <a href="/masters" class="btn btn-outline-secondary ms-2">Назад до списку</a>
+    </div>
+}
 
 @code {
-    private Master? master;
+    private Master? Master;
 
     [SupplyParameterFromQuery]
     private int Id { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
-        master = await context.Masters.FirstOrDefaultAsync(m => m.Id == Id);
+        await using var context = await DbFactory.CreateDbContextAsync();
+        Master = await context.Masters.FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (master is null)
+        if (Master is null)
         {
             NavigationManager.NotFound();
         }

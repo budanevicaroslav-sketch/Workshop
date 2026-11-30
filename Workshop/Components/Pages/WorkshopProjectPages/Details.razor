@@ -4,25 +4,24 @@
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Деталі проєкту — Облік майстерні</PageTitle>
 
-<h1>Details</h1>
+<h1>Деталі проєкту</h1>
 
-<div>
-    <h2>WorkshopProject</h2>
+@if (workshopproject is null)
+{
+    <p><em>Завантаження...</em></p>
+}
+else
+{
+    <h2>«@workshopproject.ProductName»</h2>
     <hr />
-    @if (workshopproject is null)
-    {
-        <p><em>Loading...</em></p>
-    }
-    else {
-        <WorkshopProjectCard Project="workshopproject" Caption="Подробиці проєкту майстерні" />
-        <div>
-            <a href="@($"/workshopprojects/edit?id={workshopproject.Id}")">Edit</a> |
-            <a href="@($"/workshopprojects")">Back to List</a>
-        </div>
-    }
-</div>
+    <WorkshopProjectCard Project="workshopproject" Caption="Подробиці проєкту майстерні" />
+    <div class="mt-3">
+        <a href="@($"/workshopprojects/edit?id={workshopproject.Id}")" class="btn btn-primary">Редагувати</a>
+        <a href="/workshopprojects" class="btn btn-outline-secondary ms-2">Назад до списку</a>
+    </div>
+}
 
 @code {
     private WorkshopProject? workshopproject;
@@ -32,7 +31,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         workshopproject = await context.WorkshopProjects
             .Include(x => x.ProductCategory)
             .Include(x => x.Master)

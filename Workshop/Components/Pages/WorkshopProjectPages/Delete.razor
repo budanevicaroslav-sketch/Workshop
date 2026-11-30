@@ -4,26 +4,24 @@
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Delete</PageTitle>
+<PageTitle>Видалення проєкту — Облік майстерні</PageTitle>
 
-<h1>Delete</h1>
+<h1>Видалення проєкту</h1>
 
-<p>Are you sure you want to delete this?</p>
-<div>
-    <h2>WorkshopProject</h2>
+@if (workshopproject is null)
+{
+    <p><em>Завантаження...</em></p>
+}
+else
+{
+    <h3>Видалити «@workshopproject.ProductName»?</h3>
     <hr />
-    @if (workshopproject is null)
-    {
-        <p><em>Loading...</em></p>
-    }
-    else {
-        <WorkshopProjectCard Project="workshopproject" Caption="Перевірте проєкт перед видаленням" ShowDetails="false" />
-        <EditForm method="post" Model="workshopproject" OnValidSubmit="DeleteWorkshopProject" FormName="delete" Enhance>
-            <button type="submit" class="btn btn-danger" disabled="@(workshopproject is null)">Delete</button> |
-            <a href="/workshopprojects">Back to List</a>
-        </EditForm>
-    }
-</div>
+    <WorkshopProjectCard Project="workshopproject" Caption="Перевірте проєкт перед видаленням" ShowDetails="false" />
+    <EditForm method="post" Model="workshopproject" OnValidSubmit="DeleteWorkshopProject" FormName="delete" Enhance>
+        <button type="submit" class="btn btn-danger mt-2">Видалити</button>
+        <a href="/workshopprojects" class="btn btn-outline-secondary mt-2 ms-2">Назад до списку</a>
+    </EditForm>
+}
 
 @code {
     private WorkshopProject? workshopproject;
@@ -33,7 +31,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         workshopproject = await context.WorkshopProjects
             .Include(x => x.ProductCategory)
             .Include(x => x.Master)
@@ -47,7 +45,7 @@
 
     private async Task DeleteWorkshopProject()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         context.WorkshopProjects.Remove(workshopproject!);
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/workshopprojects");

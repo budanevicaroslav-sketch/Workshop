@@ -2,35 +2,51 @@
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Workshop.Models
-@using Workshop.Data
-@implements IAsyncDisposable
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Майстри — Облік майстерні</PageTitle>
 
-<h1>Index</h1>
+<h1>Майстри</h1>
+
+@if (Saved)
+{
+    <div class="alert alert-success">Запис збережено</div>
+}
 
 <p>
-    <a href="masters/create">Create New</a>
+    <a href="masters/create" class="btn btn-success">Додати майстра</a>
 </p>
 
-<QuickGrid Class="table" Items="context.Masters">
-    <PropertyColumn Property="master => master.Name" />
+@if (!masters.Any())
+{
+    <div class="alert alert-info">
+        Майстрів ще немає. <a href="masters/create">Додайте першого майстра</a>.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <QuickGrid Class="table table-striped align-middle" Items="masters.AsQueryable()">
+            <PropertyColumn Property="master => master.Name" Title="Ім'я майстра" />
 
-    <TemplateColumn Context="master">
-        <a href="@($"masters/edit?id={master.Id}")">Edit</a> |
-        <a href="@($"masters/details?id={master.Id}")">Details</a> |
-        <a href="@($"masters/delete?id={master.Id}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+            <TemplateColumn Title="Дії" Context="master">
+                <a href="@($"masters/edit?id={master.Id}")">Редагувати</a> |
+                <a href="@($"masters/details?id={master.Id}")">Деталі</a> |
+                <a href="@($"masters/delete?id={master.Id}")">Видалити</a>
+            </TemplateColumn>
+        </QuickGrid>
+    </div>
+}
 
 @code {
-    private WorkshopContext context = default!;
+    private List<Master> masters = new();
 
-    protected override void OnInitialized()
+    [SupplyParameterFromQuery(Name = "saved")]
+    public bool Saved { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
-        context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
+        masters = await context.Masters.OrderBy(m => m.Name).ToListAsync();
     }
-
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }

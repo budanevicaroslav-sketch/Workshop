@@ -4,42 +4,36 @@
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Delete</PageTitle>
+<PageTitle>Видалення майстра — Облік майстерні</PageTitle>
 
-<h1>Delete</h1>
+<h1>Видалення майстра</h1>
 
-<p>Are you sure you want to delete this?</p>
-<div>
-    <h2>Master</h2>
+@if (Master is null)
+{
+    <p><em>Завантаження...</em></p>
+}
+else
+{
+    <h3>Видалити майстра «@Master.Name»?</h3>
     <hr />
-    @if (master is null)
-    {
-        <p><em>Loading...</em></p>
-    }
-    else {
-        <dl class="row">
-            <dt class="col-sm-2">Name</dt>
-            <dd class="col-sm-10">@master.Name</dd>
-        </dl>
-        <EditForm method="post" Model="master" OnValidSubmit="DeleteMaster" FormName="delete" Enhance>
-            <button type="submit" class="btn btn-danger" disabled="@(master is null)">Delete</button> |
-            <a href="/masters">Back to List</a>
-        </EditForm>
-    }
-</div>
+    <EditForm method="post" Model="Master" OnValidSubmit="DeleteMaster" FormName="delete" Enhance>
+        <button type="submit" class="btn btn-danger">Видалити</button>
+        <a href="/masters" class="btn btn-outline-secondary ms-2">Назад до списку</a>
+    </EditForm>
+}
 
 @code {
-    private Master? master;
+    private Master? Master;
 
     [SupplyParameterFromQuery]
     private int Id { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
-        master = await context.Masters.FirstOrDefaultAsync(m => m.Id == Id);
+        await using var context = await DbFactory.CreateDbContextAsync();
+        Master = await context.Masters.FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (master is null)
+        if (Master is null)
         {
             NavigationManager.NotFound();
         }
@@ -47,8 +41,8 @@
 
     private async Task DeleteMaster()
     {
-        using var context = DbFactory.CreateDbContext();
-        context.Masters.Remove(master!);
+        await using var context = await DbFactory.CreateDbContextAsync();
+        context.Masters.Remove(Master!);
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/masters");
     }

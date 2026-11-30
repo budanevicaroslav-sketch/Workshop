@@ -4,41 +4,39 @@
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Деталі категорії — Облік майстерні</PageTitle>
 
-<h1>Details</h1>
+<h1>Деталі категорії</h1>
 
-<div>
-    <h2>ProductCategory</h2>
+@if (ProductCategory is null)
+{
+    <p><em>Завантаження...</em></p>
+}
+else
+{
     <hr />
-    @if (productcategory is null)
-    {
-        <p><em>Loading...</em></p>
-    }
-    else {
-        <dl class="row">
-            <dt class="col-sm-2">Name</dt>
-            <dd class="col-sm-10">@productcategory.Name</dd>
-        </dl>
-        <div>
-            <a href="@($"/productcategories/edit?id={productcategory.Id}")">Edit</a> |
-            <a href="@($"/productcategories")">Back to List</a>
-        </div>
-    }
-</div>
+    <dl class="row">
+        <dt class="col-sm-3">Назва категорії</dt>
+        <dd class="col-sm-9">@ProductCategory.Name</dd>
+    </dl>
+    <div class="mt-3">
+        <a href="@($"/productcategories/edit?id={ProductCategory.Id}")" class="btn btn-primary">Редагувати</a>
+        <a href="/productcategories" class="btn btn-outline-secondary ms-2">Назад до списку</a>
+    </div>
+}
 
 @code {
-    private ProductCategory? productcategory;
+    private ProductCategory? ProductCategory;
 
     [SupplyParameterFromQuery]
     private int Id { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
-        productcategory = await context.ProductCategories.FirstOrDefaultAsync(m => m.Id == Id);
+        await using var context = await DbFactory.CreateDbContextAsync();
+        ProductCategory = await context.ProductCategories.FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (productcategory is null)
+        if (ProductCategory is null)
         {
             NavigationManager.NotFound();
         }

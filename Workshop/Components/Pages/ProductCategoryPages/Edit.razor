@@ -4,39 +4,35 @@
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Edit</PageTitle>
+<PageTitle>Редагування категорії — Облік майстерні</PageTitle>
 
-<h1>Edit</h1>
+<h1>Редагування категорії</h1>
 
-<h2>ProductCategory</h2>
-<hr />
 @if (ProductCategory is null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>Завантаження...</em></p>
 }
 else
 {
+    <h2>«@ProductCategory.Name»</h2>
+    <hr />
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-5">
             <EditForm method="post" Model="ProductCategory" OnValidSubmit="UpdateProductCategory" FormName="edit" Enhance>
                 <DataAnnotationsValidator />
                 <ValidationSummary role="alert"/>
                 <input type="hidden" name="ProductCategory.Id" value="@ProductCategory.Id" />
                 <div class="mb-3">
-                <span class="text-danger">*</span>
-                    <label for="name" class="form-label">Name:</label>
+                    <label for="name" class="form-label">Назва категорії:</label>
                     <InputText id="name" @bind-Value="ProductCategory.Name" class="form-control" aria-required="true"/>
                     <ValidationMessage For="() => ProductCategory.Name" class="text-danger" />
                 </div>
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-primary">Зберегти</button>
+                <a href="/productcategories" class="btn btn-outline-secondary ms-2">Назад до списку</a>
             </EditForm>
         </div>
     </div>
 }
-
-<div>
-    <a href="/productcategories">Back to List</a>
-</div>
 
 @code {
     [SupplyParameterFromQuery]
@@ -77,7 +73,7 @@ else
             }
         }
 
-        NavigationManager.NavigateTo("/productcategories");
+        NavigationManager.NavigateTo("/productcategories?saved=true");
     }
 
     private async Task<bool> ProductCategoryExistsAsync(int id)

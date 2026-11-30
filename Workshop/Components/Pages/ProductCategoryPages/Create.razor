@@ -4,30 +4,24 @@
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Нова категорія — Облік майстерні</PageTitle>
 
-<h1>Create</h1>
-
-<h2>ProductCategory</h2>
+<h1>Нова категорія виробів</h1>
 <hr />
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-5">
         <EditForm method="post" Model="ProductCategory" OnValidSubmit="AddProductCategory" FormName="create" Enhance>
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert"/>
             <div class="mb-3">
-                <span class="text-danger">*</span>
-                <label for="name" class="form-label">Name:</label> 
-                <InputText id="name" @bind-Value="ProductCategory.Name" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => ProductCategory.Name" class="text-danger" /> 
-            </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
+                <label for="name" class="form-label">Назва категорії:</label>
+                <InputText id="name" @bind-Value="ProductCategory.Name" class="form-control" aria-required="true"/>
+                <ValidationMessage For="() => ProductCategory.Name" class="text-danger" />
+            </div>
+            <button type="submit" class="btn btn-primary">Зберегти</button>
+            <a href="/productcategories" class="btn btn-outline-secondary ms-2">Назад до списку</a>
         </EditForm>
     </div>
-</div>
-
-<div>
-    <a href="/productcategories">Back to List</a>
 </div>
 
 @code {
@@ -36,12 +30,11 @@
 
     protected override void OnInitialized() => ProductCategory ??= new();
 
-    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task AddProductCategory()
     {
-        using var context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
         context.ProductCategories.Add(ProductCategory);
         await context.SaveChangesAsync();
-        NavigationManager.NavigateTo("/productcategories");
+        NavigationManager.NavigateTo("/productcategories?saved=true");
     }
 }

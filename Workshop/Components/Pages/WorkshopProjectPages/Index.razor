@@ -4,12 +4,17 @@
 @using Workshop.Models
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Проєкти майстерні — Облік майстерні</PageTitle>
 
-<h1>Index</h1>
+<h1>Проєкти майстерні</h1>
+
+@if (Saved)
+{
+    <div class="alert alert-success">Запис збережено</div>
+}
 
 <p>
-    <a href="workshopprojects/create">Create New</a>
+    <a href="workshopprojects/create" class="btn btn-success">Додати новий проєкт</a>
 </p>
 
 <form method="get" class="row g-2 mb-3">
@@ -47,37 +52,49 @@
     </div>
 </form>
 
-<QuickGrid Class="table" Items="@projects.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
-    <PropertyColumn Property="workshopproject => workshopproject.ProductName" />
-    <PropertyColumn Property="workshopproject => workshopproject.ProductCategory!.Name" Title="Категорія" />
-    <PropertyColumn Property="workshopproject => workshopproject.Master!.Name" Title="Майстер" />
-    <PropertyColumn Property="workshopproject => workshopproject.MaterialsSummary" />
-    <PropertyColumn Property="workshopproject => workshopproject.Notes" />
-    <PropertyColumn Property="workshopproject => workshopproject.MaterialCost" />
-    <PropertyColumn Property="workshopproject => workshopproject.SalePrice" />
-    <PropertyColumn Property="workshopproject => workshopproject.StartedOn" />
-    <PropertyColumn Property="workshopproject => workshopproject.DeadlineOn" />
-    <PropertyColumn Property="workshopproject => workshopproject.CompletedOn" />
-    <PropertyColumn Property="workshopproject => workshopproject.Stage" />
+@if (!projects.Any())
+{
+    <div class="alert alert-info">
+        Проєктів майстерні ще немає або за вказаним фільтром нічого не знайдено.
+        <a href="/workshopprojects/create">Додайте перший проєкт</a>.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <QuickGrid Class="table table-striped align-middle" Items="@projects.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
+            <PropertyColumn Property="workshopproject => workshopproject.ProductName" Title="Виріб" />
+            <PropertyColumn Property="workshopproject => workshopproject.ProductCategory!.Name" Title="Категорія" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workshopproject => workshopproject.Master!.Name" Title="Майстер" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workshopproject => workshopproject.MaterialsSummary" Title="Матеріали" Class="d-none d-lg-table-cell" />
+            <PropertyColumn Property="workshopproject => workshopproject.Notes" Title="Примітки" Class="d-none d-xl-table-cell" />
+            <PropertyColumn Property="workshopproject => workshopproject.MaterialCost" Title="Собівартість, грн" Class="d-none d-lg-table-cell" />
+            <PropertyColumn Property="workshopproject => workshopproject.SalePrice" Title="Ціна продажу, грн" />
+            <PropertyColumn Property="workshopproject => workshopproject.StartedOn" Title="Початок" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workshopproject => workshopproject.DeadlineOn" Title="Дедлайн" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workshopproject => workshopproject.CompletedOn" Title="Завершено" Class="d-none d-lg-table-cell" />
+            <PropertyColumn Property="workshopproject => workshopproject.Stage" Title="Етап" Class="d-none d-md-table-cell" />
 
-    <TemplateColumn Context="workshopproject">
-        <a href="@($"workshopprojects/edit?id={workshopproject.Id}")">Edit</a> |
-        <a href="@($"workshopprojects/details?id={workshopproject.Id}")">Details</a> |
-        <a href="@($"workshopprojects/delete?id={workshopproject.Id}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+            <TemplateColumn Title="Дії" Context="workshopproject">
+                <a href="@($"workshopprojects/edit?id={workshopproject.Id}")">Редагувати</a> |
+                <a href="@($"workshopprojects/details?id={workshopproject.Id}")">Деталі</a> |
+                <a href="@($"workshopprojects/delete?id={workshopproject.Id}")">Видалити</a>
+            </TemplateColumn>
+        </QuickGrid>
+    </div>
 
-<nav>
-    @if (CurrentPage > 1)
-    {
-        <a class="btn btn-outline-secondary" href="@($"workshopprojects?page={CurrentPage - 1}&search={Search}&categoryId={CategoryId}&masterId={MasterId}&sort={Sort}")">Назад</a>
-    }
-    <span class="mx-2">Сторінка @CurrentPage</span>
-    @if (projects.Count > CurrentPage * PageSize)
-    {
-        <a class="btn btn-outline-secondary" href="@($"workshopprojects?page={CurrentPage + 1}&search={Search}&categoryId={CategoryId}&masterId={MasterId}&sort={Sort}")">Далі</a>
-    }
-</nav>
+    <nav class="mt-2">
+        @if (CurrentPage > 1)
+        {
+            <a class="btn btn-outline-secondary" href="@($"workshopprojects?page={CurrentPage - 1}&search={Search}&categoryId={CategoryId}&masterId={MasterId}&sort={Sort}")">Назад</a>
+        }
+        <span class="mx-2">Сторінка @CurrentPage</span>
+        @if (projects.Count > CurrentPage * PageSize)
+        {
+            <a class="btn btn-outline-secondary" href="@($"workshopprojects?page={CurrentPage + 1}&search={Search}&categoryId={CategoryId}&masterId={MasterId}&sort={Sort}")">Далі</a>
+        }
+    </nav>
+}
 
 @code {
     private List<WorkshopProject> projects = new();
@@ -90,6 +107,7 @@
     [SupplyParameterFromQuery] public int? CategoryId { get; set; }
     [SupplyParameterFromQuery] public int? MasterId { get; set; }
     [SupplyParameterFromQuery] public string? Sort { get; set; }
+    [SupplyParameterFromQuery(Name = "saved")] public bool Saved { get; set; }
 
     private int CurrentPage => Page is > 0 ? Page.Value : 1;
 

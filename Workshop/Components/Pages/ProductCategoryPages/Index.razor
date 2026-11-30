@@ -2,35 +2,51 @@
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Workshop.Models
-@using Workshop.Data
-@implements IAsyncDisposable
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Категорії виробів — Облік майстерні</PageTitle>
 
-<h1>Index</h1>
+<h1>Категорії виробів</h1>
+
+@if (Saved)
+{
+    <div class="alert alert-success">Запис збережено</div>
+}
 
 <p>
-    <a href="productcategories/create">Create New</a>
+    <a href="productcategories/create" class="btn btn-success">Додати категорію</a>
 </p>
 
-<QuickGrid Class="table" Items="context.ProductCategories">
-    <PropertyColumn Property="productcategory => productcategory.Name" />
+@if (!categories.Any())
+{
+    <div class="alert alert-info">
+        Категорій виробів ще немає. <a href="productcategories/create">Додайте першу категорію</a>.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <QuickGrid Class="table table-striped align-middle" Items="categories.AsQueryable()">
+            <PropertyColumn Property="productcategory => productcategory.Name" Title="Назва категорії" />
 
-    <TemplateColumn Context="productcategory">
-        <a href="@($"productcategories/edit?id={productcategory.Id}")">Edit</a> |
-        <a href="@($"productcategories/details?id={productcategory.Id}")">Details</a> |
-        <a href="@($"productcategories/delete?id={productcategory.Id}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+            <TemplateColumn Title="Дії" Context="productcategory">
+                <a href="@($"productcategories/edit?id={productcategory.Id}")">Редагувати</a> |
+                <a href="@($"productcategories/details?id={productcategory.Id}")">Деталі</a> |
+                <a href="@($"productcategories/delete?id={productcategory.Id}")">Видалити</a>
+            </TemplateColumn>
+        </QuickGrid>
+    </div>
+}
 
 @code {
-    private WorkshopContext context = default!;
+    private List<ProductCategory> categories = new();
 
-    protected override void OnInitialized()
+    [SupplyParameterFromQuery(Name = "saved")]
+    public bool Saved { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
-        context = DbFactory.CreateDbContext();
+        await using var context = await DbFactory.CreateDbContextAsync();
+        categories = await context.ProductCategories.OrderBy(c => c.Name).ToListAsync();
     }
-
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }
