@@ -1,0 +1,13 @@
+@host = http://localhost:5175
+
+### Перелік проєктів майстерні
+GET {{host}}/api/projects
+
+### Один проєкт за ідентифікатором
+GET {{host}}/api/projects/1
+
+### Неіснуючий проєкт (має повернути 404 Not Found)
+GET {{host}}/api/projects/99999
+
+### Зведення за категоріями виробів
+GET {{host}}/api/summary
