@@ -46,7 +46,7 @@ classDiagram
     }
     ProductCategory "1" --> "*" WorkshopProject : категорія виробу
     Master "1" --> "*" WorkshopProject : відповідальний майстер
-    WorkshopProject --> ProjectStage : етап
+    WorkshopProject --> ProjectStage : етап```
 
 ## Знімки екрана
 
