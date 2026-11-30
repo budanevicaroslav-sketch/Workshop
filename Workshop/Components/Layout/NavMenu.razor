@@ -1,6 +1,8 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@inject IConfiguration Config
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">Workshop</a>
+        <a class="navbar-brand" href="">@Config["Workshop:Title"]</a>
     </div>
 </div>
 

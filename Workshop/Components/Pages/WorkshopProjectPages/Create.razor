@@ -4,6 +4,7 @@
 @using Workshop.Models
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Create> Logger
 
 <PageTitle>Новий проєкт — Облік майстерні</PageTitle>
 
@@ -148,6 +149,7 @@
         try
         {
             await context.SaveChangesAsync();
+            Logger.LogInformation("Створено проєкт майстерні {Id}", WorkshopProject.Id);
         }
         catch (DbUpdateException ex)
             when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })

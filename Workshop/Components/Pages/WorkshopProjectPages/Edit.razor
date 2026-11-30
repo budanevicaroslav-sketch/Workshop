@@ -4,6 +4,7 @@
 @using Workshop.Models
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Edit> Logger
 
 <PageTitle>Редагування проєкту — Облік майстерні</PageTitle>
 
@@ -11,7 +12,10 @@
 
 @if (WorkshopProject is null)
 {
-    <p><em>Завантаження...</em></p>
+    <div class="alert alert-warning">
+        Запис не знайдено – можливо, його видалено.
+        <a href="/workshopprojects">До переліку</a>.
+    </div>
 }
 else
 {
@@ -122,11 +126,6 @@ else
         masters = await context.Masters.OrderBy(m => m.Name).ToListAsync();
 
         WorkshopProject ??= await context.WorkshopProjects.FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (WorkshopProject is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 
     private async Task UpdateWorkshopProject()
@@ -159,12 +158,14 @@ else
         try
         {
             await context.SaveChangesAsync();
+            Logger.LogInformation("Оновлено проєкт майстерні {Id}", WorkshopProject.Id);
         }
         catch (DbUpdateConcurrencyException)
         {
             if (!await WorkshopProjectExistsAsync(WorkshopProject!.Id))
             {
-                NavigationManager.NotFound();
+                WorkshopProject = null;
+                return;
             }
             else
             {

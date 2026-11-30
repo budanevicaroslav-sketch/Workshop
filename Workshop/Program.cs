@@ -12,17 +12,25 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddDbContextFactory<WorkshopContext>(o =>
-    o.UseSqlite("Data Source=workshop.db"));
+    o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+var factory = app.Services
+    .GetRequiredService<IDbContextFactory<WorkshopContext>>();
+await using (var db = await factory.CreateDbContextAsync())
+{
+    await db.Database.MigrateAsync();
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+    app.UseHttpsRedirection();
 }
 else
 {
@@ -32,7 +40,6 @@ else
 }
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 var api = app.MapGroup("/api");

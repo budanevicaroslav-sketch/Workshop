@@ -2,7 +2,6 @@
 @using Microsoft.EntityFrameworkCore
 @using Workshop.Models
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
-@inject NavigationManager NavigationManager
 
 <PageTitle>Деталі проєкту — Облік майстерні</PageTitle>
 
@@ -10,7 +9,10 @@
 
 @if (workshopproject is null)
 {
-    <p><em>Завантаження...</em></p>
+    <div class="alert alert-warning">
+        Запис не знайдено – можливо, його видалено.
+        <a href="/workshopprojects">До переліку</a>.
+    </div>
 }
 else
 {
@@ -36,10 +38,5 @@ else
             .Include(x => x.ProductCategory)
             .Include(x => x.Master)
             .FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (workshopproject is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 }

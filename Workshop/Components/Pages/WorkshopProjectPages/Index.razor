@@ -3,6 +3,7 @@
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Workshop.Models
 @inject IDbContextFactory<Workshop.Data.WorkshopContext> DbFactory
+@inject IConfiguration Config
 
 <PageTitle>Проєкти майстерні — Облік майстерні</PageTitle>
 
@@ -101,7 +102,7 @@ else
     private List<ProductCategory> categories = new();
     private List<Master> masters = new();
 
-    private const int PageSize = 10;
+    private int PageSize => Config.GetValue<int>("Workshop:PageSize", 10);
     [SupplyParameterFromQuery] public int? Page { get; set; }
     [SupplyParameterFromQuery] public string? Search { get; set; }
     [SupplyParameterFromQuery] public int? CategoryId { get; set; }
